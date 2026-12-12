@@ -161,10 +161,6 @@ audio{width:100%;margin-top:10px;border-radius:10px}
 .warn-banner{background:var(--red-bg);border:1.5px solid #fbc4c4;color:var(--red);border-radius:14px;
   padding:11px 14px;font-size:13.5px;font-weight:600;line-height:1.45;margin-bottom:12px;display:none}
 .warn-banner.show{display:block}
-.tvoice{margin-top:18px;border:1.5px dashed #d6d1c4;background:#faf8f3}
-.tvoice-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.tv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-size:13.5px}
-.tv-row span{flex:1;min-width:0}
 </style>
 <style>
 .part-hdr{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;padding:0 2px}
@@ -319,21 +315,6 @@ audio{width:100%;margin-top:10px;border-radius:10px}
     <div style="margin-top:14px;text-align:center">
       <button type="button" class="btn" id="bBackScript">← Edit Script Choices</button>
     </div>
-
-    <!-- Optional Teacher Voice Setup -->
-    <div class="card tvoice collapsed" id="tvCard">
-      <button type="button" class="guide-head" id="tvTog" aria-expanded="false">
-        <span style="font-size:13px;font-weight:700;color:var(--muted)">Teacher Voice Setup (Optional)</span>
-        <span class="tog" id="tvTogTxt">Open</span>
-      </button>
-      <div class="guide-body">
-        <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;line-height:1.45">
-          Teacher Tim's and Your Friend's lines are already included in playback and both extracted audio files. Record below only if you want to replace them with your own voice.
-        </p>
-        <div class="tvoice-list" id="tvList"></div>
-        <button type="button" class="btn main" id="bSaveVoicedHtml" style="width:100%;margin-top:10px">⬇ Save App Copy With My Voice</button>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -371,14 +352,6 @@ audio{width:100%;margin-top:10px;border-radius:10px}
     reason: { title: 'Reason (what you are doing)',     placeholder: 'choose reason',     list: 'reason' },
     ask:    { title: 'Asking if someone can talk now',  placeholder: 'choose question',   list: 'ask' },
   };
-
-  const PARTNER_LINES = [
-    { key: 'p1_t1', label: 'Part 1 · T. Tim (1)', text: "Hi, it's Teacher Tim. Can you talk right now?" },
-    { key: 'p1_t2', label: 'Part 1 · T. Tim (2)', text: "OK, sure. Talk to you later." },
-    { key: 'p2_t1', label: 'Part 2 · Friend (1)', text: "Hello?" },
-    { key: 'p2_t2', label: 'Part 2 · Friend (2)', text: "Oh, sorry. I can't talk right now. I am having dinner." },
-    { key: 'p2_t3', label: 'Part 2 · Friend (3)', text: "Call me back in an hour." },
-  ];
 
   let EMBEDDED_VOICE = {};
   try {
@@ -711,16 +684,6 @@ audio{width:100%;margin-top:10px;border-radius:10px}
 
     if (!discard && pcmChunks.length) {
       const wavBlob = encodeWavFromChunks(pcmChunks, recSampleRate);
-      if (partKey === 'tv') {
-        const reader = new FileReader();
-        reader.onload = () => {
-          EMBEDDED_VOICE[idxStr] = reader.result;
-          renderTeacherVoice();
-          renderRoleplay();
-        };
-        reader.readAsDataURL(wavBlob);
-        return;
-      }
       const pObj = S[partKey];
       if (pObj.youUrl[idx]) URL.revokeObjectURL(pObj.youUrl[idx]);
       pObj.youBlob[idx] = wavBlob;
@@ -1062,52 +1025,6 @@ audio{width:100%;margin-top:10px;border-radius:10px}
   });
   $('bShareWav2').addEventListener('click', () => handleExport('p2', false));
   $('bDownloadWav2').addEventListener('click', () => handleExport('p2', true));
-
-  $('tvTog').addEventListener('click', () => {
-    const c = $('tvCard');
-    const col = c.classList.toggle('collapsed');
-    $('tvTog').setAttribute('aria-expanded', String(!col));
-    $('tvTogTxt').textContent = col ? 'Open' : 'Close';
-    if (!col) renderTeacherVoice();
-  });
-
-  function renderTeacherVoice() {
-    $('tvList').innerHTML = PARTNER_LINES.map(item => {
-      const has = Boolean(EMBEDDED_VOICE[item.key]);
-      const isRec = S.recordingId === `tv-${item.key}`;
-      return `
-        <div class="tv-row">
-          <span><b>${item.label}:</b> ${item.text}</span>
-          ${!isRec ? `
-            <button type="button" class="act-btn rec" style="padding:6px 10px;font-size:12px" data-tvrec="${item.key}">${has ? 'Re-rec' : 'Rec'}</button>
-          ` : `
-            <button type="button" class="act-btn stop" style="padding:6px 10px;font-size:12px" data-tvstop="1">Stop</button>
-          `}
-          ${has && !isRec ? `<button type="button" class="act-btn listen" style="padding:6px 10px;font-size:12px" data-tvplay="${item.key}">▶</button>` : ''}
-        </div>
-      `;
-    }).join('');
-    document.querySelectorAll('[data-tvrec]').forEach(b => b.addEventListener('click', () => startRecording('tv', b.dataset.tvrec)));
-    document.querySelectorAll('[data-tvstop]').forEach(b => b.addEventListener('click', () => stopRecording(false)));
-    document.querySelectorAll('[data-tvplay]').forEach(b => b.addEventListener('click', () => {
-      const a = new Audio(EMBEDDED_VOICE[b.dataset.tvplay]);
-      a.play();
-    }));
-  }
-
-  $('bSaveVoicedHtml').addEventListener('click', () => {
-    const docClone = document.documentElement.cloneNode(true);
-    const dataEl = docClone.querySelector('#embeddedVoiceData');
-    if (dataEl) dataEl.textContent = JSON.stringify(EMBEDDED_VOICE);
-    const blob = new Blob(['<!DOCTYPE html>\n' + docClone.outerHTML], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'cant-talk-roleplay-voiced.html';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  });
 
   renderScript();
 })();
