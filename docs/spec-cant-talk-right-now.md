@@ -99,9 +99,8 @@ Friend speaks first (`partnerBefore`); the student must play the Friend's prompt
   * Order: `p2_t1 → You[0] → p2_t2 → You[1] → p2_t3`
   * Controls: `#bPlayFull2`, `#exportAudio2`, `#bShareWav2` (`📤 Share Part 2 Audio`), `#bDownloadWav2` (`⬇ Extract Part 2 (.WAV)` → `cant-talk-part2.wav`).
 
+
 ---
 
-## 5. Optional Teacher Voice Setup (`#tvCard`)
-* Collapsed by default (`#tvTog`). Lists all 5 partner lines (`PARTNER_LINES`): `p1_t1`, `p1_t2`, `p2_t1`, `p2_t2`, `p2_t3`.
-* Recording replaces `EMBEDDED_VOICE[key]` with a base64 WAV data URI.
-* `#bSaveVoicedHtml` writes `EMBEDDED_VOICE` into `#embeddedVoiceData` and downloads `cant-talk-roleplay-voiced.html`.
+## 5. Partner audio
+The five partner clips (`p1_t1`, `p1_t2`, `p2_t1`, `p2_t2`, `p2_t3`) are recorded MP3s stored as base64 data URIs in `#embeddedVoiceData`. The Teacher Voice Setup panel was removed (2026-12-12).
