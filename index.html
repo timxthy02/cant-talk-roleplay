@@ -114,6 +114,7 @@ body{padding-bottom:48px}
 .pick-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:2px 6px 8px}
 .pick-opt{display:block;width:100%;border:1.5px solid transparent;background:var(--bg);font:inherit;font-size:15px;font-weight:500;
   text-align:left;padding:11px 12px;border-radius:11px;margin-bottom:6px;cursor:pointer;color:var(--ink);line-height:1.35}
+.pick-opt:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .pick-opt:last-child{margin-bottom:0}
 .pick-opt:active{background:var(--soft)}
 .pick-opt.cur{border-color:var(--ink);background:var(--card);font-weight:700}
@@ -449,7 +450,9 @@ audio{width:100%;margin-top:10px;border-radius:10px}
     card.innerHTML =
       items.map((opt, idx) => {
         const isCur = curVal === opt;
-        return `<button type="button" class="pick-opt${isCur ? ' cur' : ''}" data-idx="${idx}">${opt}</button>`;
+        const other = slot === 'cant' ? 'ask' : slot === 'ask' ? 'cant' : null;
+        const used = !isCur && other && S.picks[other] === opt;
+        return `<button type="button" class="pick-opt${isCur ? ' cur' : ''}" data-idx="${idx}"${used ? ' disabled' : ''}>${opt}</button>`;
       }).join('');
 
     card.querySelectorAll('.pick-opt').forEach(btn => {
