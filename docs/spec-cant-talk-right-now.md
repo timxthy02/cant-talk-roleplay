@@ -50,7 +50,7 @@ Dedicated native UI view (no image/zoom modal) with three colour-coded sections 
 * **Part 2 · Making a Call (`.part-pill.p2`):**
   1. **Friend:** `Hello?`
   2. **You:** `Hi, it's [myNameIn]. [ask]`
-  3. **Friend:** `Sorry. I can't talk right now. I am having dinner.`
+  3. **Friend:** `Sorry. I can't talk right now. I'm having dinner.`
   4. **You:** `I see. Talk to you later.`
   5. **Friend:** `Call me back in an hour.`
 
@@ -87,7 +87,7 @@ Friend speaks first (`partnerBefore`); the student must play the Friend's prompt
 | Turn | Partner Prompt (`partnerBefore`) | Student Line (`You`) | Partner Reply (`partnerAfter`) | Voice Keys |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `Hello?` | `Hi, it's {myName}. {ask}` | *(None)* | `p2_t1` |
-| 2 | `Sorry. I can't talk right now. I am having dinner.` | `I see. Talk to you later.` | `Call me back in an hour.` | `p2_t2`, `p2_t3` |
+| 2 | `Sorry. I can't talk right now. I'm having dinner.` | `I see. Talk to you later.` | `Call me back in an hour.` | `p2_t2`, `p2_t3` |
 
 ### Recording, Dual Stitching & Two Separate Extract Cards
 * **Recording Engine:** `ScriptProcessorNode(4096, 1, 1)` captures mono PCM chunks (20s cap) with a live `AnalyserNode` volume meter (`[data-meter]`) and timer (`[data-rectime]`).
