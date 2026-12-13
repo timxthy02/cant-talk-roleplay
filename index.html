@@ -161,6 +161,17 @@ audio{width:100%;margin-top:10px;border-radius:10px}
 .warn-banner{background:var(--red-bg);border:1.5px solid #fbc4c4;color:var(--red);border-radius:14px;
   padding:11px 14px;font-size:13.5px;font-weight:600;line-height:1.45;margin-bottom:12px;display:none}
 .warn-banner.show{display:block}
+
+/* START PAGE */
+#startPage{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;font-family:var(--font)}
+#startPage .sp-card{background:var(--card);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.12);padding:28px 22px;width:100%;max-width:380px;text-align:center}
+#startPage h1{font-size:22px;margin:0 0 6px;color:var(--ink)}
+#startPage p{color:var(--muted);font-size:14px;margin:0 0 18px}
+#startPage label{display:block;text-align:left;font-size:13px;font-weight:600;color:var(--ink);margin:12px 0 5px}
+#startPage input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+#startPage input:focus{outline:none;border-color:var(--ex)}
+#startPage .sp-err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+#startPage button{margin-top:6px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:13px;border:0;border-radius:12px;background:var(--ex);color:#fff;cursor:pointer}
 </style>
 <style>
 .part-hdr{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;padding:0 2px}
@@ -175,6 +186,37 @@ audio{width:100%;margin-top:10px;border-radius:10px}
 </style>
 </head>
 <body>
+<div id="startPage">
+  <form class="sp-card" id="startForm" autocomplete="off">
+    <h1>I Can't Talk Right Now</h1>
+    <p>Enter your name and class number to begin.</p>
+    <label for="spNick">Nickname</label>
+    <input id="spNick" maxlength="20" placeholder="e.g. Mint" required>
+    <label for="spClass">Class number</label>
+    <input id="spClass" maxlength="10" inputmode="numeric" placeholder="e.g. 205" required>
+    <div class="sp-err" id="spErr"></div>
+    <button type="submit">Start →</button>
+  </form>
+</div>
+<script>
+(function(){
+  var KEY='roleplayStudent';
+  function clean(s){return String(s||'').trim().replace(/\s+/g,'_').replace(/[^\p{L}\p{N}_-]/gu,'').replace(/_+/g,'_').replace(/^_|_$/g,'').slice(0,20);}
+  var st={nick:'',cls:''};
+  try{var o=JSON.parse(sessionStorage.getItem(KEY)||'null');if(o&&o.nick&&o.cls){st=o;document.getElementById('startPage').style.display='none';}}catch(e){}
+  document.getElementById('spNick').value=st.nick;document.getElementById('spClass').value=st.cls;
+  document.getElementById('startForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=clean(document.getElementById('spNick').value),c=clean(document.getElementById('spClass').value);
+    if(!n||!c){document.getElementById('spErr').textContent='Please enter both your nickname and class number.';return;}
+    st={nick:n,cls:c};try{sessionStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
+    document.getElementById('startPage').style.display='none';
+  });
+  // e.g. Mint_205_exam-review-roleplay.wav
+  window.studentFile=function(base){return (st.nick||'student')+'_'+(st.cls||'class')+'_'+base;};
+})();
+</script>
+
 <div class="wrap">
   <div class="top">
     <h1>I Can't Talk Right Now</h1>
@@ -982,7 +1024,7 @@ audio{width:100%;margin-top:10px;border-radius:10px}
     if (!S[partKey].wavBlob) await buildPartWav(partKey);
     const blob = S[partKey].wavBlob;
     const url = S[partKey].wavUrl;
-    const filename = partKey === 'p1' ? 'cant-talk-part1.wav' : 'cant-talk-part2.wav';
+    const filename = partKey === 'p1' ? studentFile('cant-talk-part1.wav') : studentFile('cant-talk-part2.wav');
 
     if (!forceDownload && navigator.share && navigator.canShare) {
       const file = new File([blob], filename, { type: 'audio/wav' });
