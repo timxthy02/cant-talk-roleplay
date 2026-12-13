@@ -190,7 +190,7 @@ audio{width:100%;margin-top:10px;border-radius:10px}
     <label for="spNick">Nickname</label>
     <input id="spNick" maxlength="20" placeholder="e.g. Mint" required>
     <label for="spClass">Class number</label>
-    <input id="spClass" maxlength="10" inputmode="numeric" placeholder="e.g. 205" required>
+    <input id="spClass" maxlength="10" inputmode="numeric" placeholder="e.g. 12" required>
     <div class="sp-err" id="spErr"></div>
     <button type="submit">Start →</button>
   </form>
@@ -209,7 +209,7 @@ audio{width:100%;margin-top:10px;border-radius:10px}
     st={nick:n,cls:c};try{sessionStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
     document.getElementById('startPage').style.display='none';
   });
-  // e.g. Mint_205_exam-review-roleplay.wav
+  // e.g. Mint_12_exam-review-roleplay.wav
   window.studentFile=function(base){return (st.nick||'student')+'_'+(st.cls||'class')+'_'+base;};
 })();
 </script>
