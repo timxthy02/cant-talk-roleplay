@@ -1,5 +1,8 @@
 # Changelog — I Can't Talk Right Now Role-play
 
+## 2026-12-14 (later)
+- New recording for Teacher Tim's "OK, sure. Talk to you later." (Part 1).
+
 ## 2026-12-14
 - Long-press any line (section headings, instructions, both phone conversations) to see its Thai translation. Hint lines explain this in Thai. (Changes made in Gemini.)
 
