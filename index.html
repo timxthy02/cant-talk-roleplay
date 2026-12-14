@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>I Can't Talk Right Now — Phone Role-Play</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f6f4ef; --card:#fff; --ink:#1f2328; --muted:#6b7280; --faint:#a19b8d;
@@ -169,6 +169,32 @@ audio{width:100%;margin-top:10px;border-radius:10px}
 #startPage input:focus{outline:none;border-color:var(--ex)}
 #startPage .sp-err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
 #startPage button{margin-top:6px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:13px;border:0;border-radius:12px;background:var(--ex);color:#fff;cursor:pointer}
+
+/* Hint line & tap/long-press Thai translation */
+.hint-line{font-size:12px;font-weight:500;color:var(--faint);text-align:center;margin:-6px 0 12px}
+.tr-item{border:1.5px solid transparent;border-radius:12px;padding:4px 7px;margin:-4px -7px;transition:border-color .35s ease, background .35s ease;cursor:pointer}
+.tr-item.tr-selected{border-color:#d1d5db;background:rgba(243,244,246,.7)}
+.part-hdr.tr-item{display:inline-flex;padding:4px 6px;margin:12px 0 6px -6px}
+.part-hdr.tr-item:first-child{margin-top:0}
+.ref-tag.tr-item{padding:4px 10px;margin:0 0 10px 0;border-width:2px}
+.ref-tag.tr-item.tr-selected{border-color:#d1d5db}
+
+@keyframes lpFade{from{opacity:0}to{opacity:1}}
+@keyframes lpLift{from{transform:scale(1);box-shadow:0 2px 10px rgba(0,0,0,.08)}to{transform:scale(1.02);box-shadow:0 18px 44px rgba(0,0,0,.22)}}
+@keyframes lpBub{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+.lp-back{position:fixed;inset:0;z-index:90;background:rgba(31,35,40,.24);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:lpFade .16s ease-out}
+.lp-tile{position:fixed;z-index:92;background:#fff;border-radius:14px;padding:10px 12px;
+  box-shadow:0 18px 44px rgba(0,0,0,.22);border:1.5px solid #e5e7eb;pointer-events:none;
+  animation:lpLift .18s ease-out forwards}
+.lp-tile .blank{pointer-events:none}
+.lp-bubble{position:fixed;z-index:93;background:#111827;color:#fff;font-size:14px;font-weight:500;
+  line-height:1.5;padding:10px 14px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.32);
+  max-width:min(340px, calc(100vw - 28px));pointer-events:none;animation:lpBub .18s ease-out}
+.lp-bubble::after{content:'';position:absolute;left:22px;width:10px;height:10px;background:#111827;transform:rotate(45deg)}
+.lp-bubble.above::after{bottom:-5px}
+.lp-bubble.below::after{top:-5px}
+
 </style>
 <style>
 .part-hdr{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;padding:0 2px}
@@ -232,9 +258,10 @@ audio{width:100%;margin-top:10px;border-radius:10px}
   <div id="viewRef" class="hidden">
     <div class="card">
       <div class="prompt" style="margin-bottom:14px">Unit 9B · Expressions &amp; Reasons for Phone Conversations</div>
+      <div class="hint-line" style="margin:-8px 0 12px">กดค้างที่หัวข้อเพื่อดูคำแปลภาษาไทย</div>
 
       <div class="ref-sec r-red">
-        <div class="ref-tag">Asking if someone can talk now</div>
+        <div class="ref-tag tr-item" data-th="การถามว่าอีกฝ่ายสะดวกคุยตอนนี้ไหม">Asking if someone can talk now</div>
         <div class="ref-grid cols-3">
           <div class="ref-chip">Is this a good time to talk?</div>
           <div class="ref-chip">Can you talk right now?</div>
@@ -243,7 +270,7 @@ audio{width:100%;margin-top:10px;border-radius:10px}
       </div>
 
       <div class="ref-sec r-green">
-        <div class="ref-tag">Explaining that you can't talk now</div>
+        <div class="ref-tag tr-item" data-th="การอธิบายว่าตอนนี้ยังไม่สะดวกคุย">Explaining that you can't talk now</div>
         <div class="ref-grid cols-3">
           <div class="ref-chip">I can't talk right now.</div>
           <div class="ref-chip">I'm busy right now.</div>
@@ -252,7 +279,7 @@ audio{width:100%;margin-top:10px;border-radius:10px}
       </div>
 
       <div class="ref-sec r-orange">
-        <div class="ref-tag">Reasons (What you are doing)</div>
+        <div class="ref-tag tr-item" data-th="เหตุผล (สิ่งที่คุณกำลังทำอยู่)">Reasons (What you are doing)</div>
         <div class="ref-grid cols-2">
           <div class="ref-chip"><span class="ref-base">clean</span><span>I'm cleaning.</span></div>
           <div class="ref-chip"><span class="ref-base">do my homework</span><span>I'm doing my homework.</span></div>
@@ -272,30 +299,31 @@ audio{width:100%;margin-top:10px;border-radius:10px}
   <!-- STEP 1: SCRIPT BUILDER -->
   <div id="viewScript">
     <div class="card">
-      <div class="prompt">Complete both phone conversations. Tap each box and enter your name in Part 2.</div>
+      <div class="prompt tr-item" data-th="เติมบทสนทนาทางโทรศัพท์ทั้ง 2 ส่วนให้สมบูรณ์ แตะแต่ละช่องและพิมพ์ชื่อของคุณในส่วนที่ 2">Complete both phone conversations. Tap each box and enter your name in Part 2.</div>
+      <div class="hint-line">กดค้างที่ประโยคเพื่อดูคำแปลภาษาไทย</div>
 
-      <div class="part-hdr">
+      <div class="part-hdr tr-item" data-th="ส่วนที่ 1 · การรับสายโทรศัพท์">
         <span class="part-pill">Part 1 · Answering a Call</span>
       </div>
       <div class="script">
-        <div class="turn"><span class="who you">You</span><span class="say">Hello?</span></div>
-        <div class="turn"><span class="who">T. Tim</span><span class="say">Hi, it's Teacher Tim. Can you talk right now?</span></div>
-        <div class="turn"><span class="who you">You</span><span class="say">Oh, sorry Teacher Tim. <button type="button" class="blank" data-slot="cant"></button> <button type="button" class="blank" data-slot="reason"></button>. Can I call you back?</span></div>
-        <div class="turn"><span class="who">T. Tim</span><span class="say">OK, sure. Talk to you later.</span></div>
-        <div class="turn"><span class="who you">You</span><span class="say">Thanks. Bye.</span></div>
+        <div class="turn tr-item" data-th="ฮัลโหลครับ/คะ?"><span class="who you">You</span><span class="say">Hello?</span></div>
+        <div class="turn tr-item" data-th="สวัสดี นี่ครูทิมนะ ตอนนี้สะดวกคุยไหม?"><span class="who">T. Tim</span><span class="say">Hi, it's Teacher Tim. Can you talk right now?</span></div>
+        <div class="turn tr-item" data-th="อ๋อ ขอโทษครับ/ค่ะ ครูทิม ___ ___ ขอโทรกลับทีหลังได้ไหมครับ/คะ?"><span class="who you">You</span><span class="say">Oh, sorry Teacher Tim. <button type="button" class="blank" data-slot="cant"></button> <button type="button" class="blank" data-slot="reason"></button>. Can I call you back?</span></div>
+        <div class="turn tr-item" data-th="โอเค ได้เลย ไว้คุยกันใหม่นะ"><span class="who">T. Tim</span><span class="say">OK, sure. Talk to you later.</span></div>
+        <div class="turn tr-item" data-th="ขอบคุณครับ/ค่ะ สวัสดีครับ/ค่ะ"><span class="who you">You</span><span class="say">Thanks. Bye.</span></div>
       </div>
 
       <hr style="border:0;border-top:1.5px solid var(--line);margin:16px 0">
 
-      <div class="part-hdr">
+      <div class="part-hdr tr-item" data-th="ส่วนที่ 2 · การโทรออก">
         <span class="part-pill p2">Part 2 · Making a Call</span>
       </div>
       <div class="script">
-        <div class="turn"><span class="who">Friend</span><span class="say">Hello?</span></div>
-        <div class="turn"><span class="who you">You</span><span class="say">Hi, it's <input type="text" class="name-in" id="myNameIn" placeholder="your name" maxlength="24">. <button type="button" class="blank" data-slot="ask"></button></span></div>
-        <div class="turn"><span class="who">Friend</span><span class="say">Sorry. I can't talk right now. I'm having dinner.</span></div>
-        <div class="turn"><span class="who you">You</span><span class="say">I see. Talk to you later.</span></div>
-        <div class="turn"><span class="who">Friend</span><span class="say">Call me back in an hour.</span></div>
+        <div class="turn tr-item" data-th="ฮัลโหล?"><span class="who">Friend</span><span class="say">Hello?</span></div>
+        <div class="turn tr-item" data-th="หวัดดี นี่ ___ นะ ___"><span class="who you">You</span><span class="say">Hi, it's <input type="text" class="name-in" id="myNameIn" placeholder="your name" maxlength="24">. <button type="button" class="blank" data-slot="ask"></button></span></div>
+        <div class="turn tr-item" data-th="ขอโทษนะ ตอนนี้คุยไม่ได้ กำลังกินข้าวเย็นอยู่"><span class="who">Friend</span><span class="say">Sorry. I can't talk right now. I'm having dinner.</span></div>
+        <div class="turn tr-item" data-th="เข้าใจแล้ว ไว้คุยกันทีหลังนะ"><span class="who you">You</span><span class="say">I see. Talk to you later.</span></div>
+        <div class="turn tr-item" data-th="อีกหนึ่งชั่วโมงค่อยโทรกลับมานะ"><span class="who">Friend</span><span class="say">Call me back in an hour.</span></div>
       </div>
 
             <div class="verdict" id="verdict"></div>
@@ -351,6 +379,9 @@ audio{width:100%;margin-top:10px;border-radius:10px}
   </div>
 </div>
 
+
+<!-- Long-press floating cutout + Thai translation bubble -->
+<div class="lp-back hidden" id="lpBack" role="dialog" aria-modal="true" aria-label="คำแปลภาษาไทย"></div>
 <div class="pick-back hidden" id="pickBack" role="dialog" aria-modal="true">
   <div class="pick-card" id="pickCard"></div>
 </div>
@@ -1127,5 +1158,136 @@ audio{width:100%;margin-top:10px;border-radius:10px}
   renderScript();
 })();
 </script>
+
+<script>
+(function(){
+  const lpBack = document.getElementById('lpBack');
+  if(!lpBack) return;
+
+  function closeLongPress(){
+    lpBack.classList.add('hidden');
+    lpBack.innerHTML = '';
+    document.querySelectorAll('.tr-item.tr-selected').forEach(x => x.classList.remove('tr-selected'));
+  }
+
+  lpBack.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    closeLongPress();
+  });
+
+  function showLongPress(el){
+    const th = el.dataset.th;
+    if(!th) return;
+    const rect = el.getBoundingClientRect();
+    lpBack.innerHTML = '';
+
+    const tile = document.createElement('div');
+    tile.className = 'lp-tile';
+    const clone = el.cloneNode(true);
+    clone.classList.remove('tr-selected');
+    clone.style.margin = '0';
+    clone.style.border = '0';
+    if(clone.classList.contains('ref-tag')){
+      clone.style.background = getComputedStyle(el).backgroundColor;
+      clone.style.color = getComputedStyle(el).color;
+      clone.style.padding = '4px 10px';
+    } else {
+      clone.style.padding = '0';
+      clone.style.background = 'transparent';
+    }
+    tile.appendChild(clone);
+
+    const padX = 12, padY = 10;
+    const left = Math.max(10, Math.min(rect.left - padX, window.innerWidth - rect.width - padX * 2 - 10));
+    const top = Math.max(14, rect.top - padY);
+    tile.style.left = left + 'px';
+    tile.style.top = top + 'px';
+    tile.style.width = Math.min(rect.width + padX * 2, window.innerWidth - 20) + 'px';
+    lpBack.appendChild(tile);
+
+    const bub = document.createElement('div');
+    bub.className = 'lp-bubble';
+    bub.textContent = th;
+    lpBack.appendChild(bub);
+    lpBack.classList.remove('hidden');
+
+    const tileRect = tile.getBoundingClientRect();
+    const bubRect = bub.getBoundingClientRect();
+    const bubLeft = Math.max(14, Math.min(tileRect.left, window.innerWidth - bubRect.width - 14));
+    bub.style.left = bubLeft + 'px';
+
+    if(tileRect.top - bubRect.height - 12 >= 10){
+      bub.classList.add('above');
+      bub.style.top = (tileRect.top - bubRect.height - 12) + 'px';
+    } else {
+      bub.classList.add('below');
+      bub.style.top = (tileRect.bottom + 12) + 'px';
+    }
+  }
+
+  let fadeTimer = null;
+  let activeTimer = null;
+  let activeEl = null;
+  let startX = 0, startY = 0;
+  let fired = false;
+
+  function clearFade(){
+    if(fadeTimer){ clearTimeout(fadeTimer); fadeTimer = null; }
+  }
+  function clearTimer(){
+    if(activeTimer){ clearTimeout(activeTimer); activeTimer = null; }
+  }
+
+  document.addEventListener('pointerdown', e => {
+    if(e.target.closest('.blank, input, button')) return;
+    const el = e.target.closest('.tr-item[data-th]');
+    if(!el) return;
+    activeEl = el;
+    fired = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    clearTimer();
+    activeTimer = setTimeout(() => {
+      fired = true;
+      clearFade();
+      document.querySelectorAll('.tr-item.tr-selected').forEach(x => x.classList.remove('tr-selected'));
+      el.classList.add('tr-selected');
+      showLongPress(el);
+    }, 420);
+  });
+
+  document.addEventListener('pointermove', e => {
+    if(!activeTimer) return;
+    if(Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10){
+      clearTimer();
+      activeEl = null;
+    }
+  });
+
+  document.addEventListener('pointerup', e => {
+    if(!activeEl) return;
+    const el = activeEl;
+    activeEl = null;
+    clearTimer();
+    if(!fired){
+      clearFade();
+      document.querySelectorAll('.tr-item.tr-selected').forEach(x => x.classList.remove('tr-selected'));
+      el.classList.add('tr-selected');
+      fadeTimer = setTimeout(() => {
+        el.classList.remove('tr-selected');
+        fadeTimer = null;
+      }, 1000);
+    }
+  });
+
+  document.addEventListener('pointercancel', () => { clearTimer(); activeEl = null; });
+  document.addEventListener('contextmenu', e => {
+    if(e.target.closest('.tr-item[data-th]') && !e.target.closest('.blank, input, button')){
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
