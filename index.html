@@ -166,7 +166,11 @@ audio{width:100%;margin-top:10px;border-radius:10px}
 #startPage p{color:var(--muted);font-size:14px;margin:0 0 18px}
 #startPage label{display:block;text-align:left;font-size:13px;font-weight:600;color:var(--ink);margin:12px 0 5px}
 #startPage input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-#startPage input:focus{outline:none;border-color:var(--ex)}
+#startPage select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+#startPage input:focus,#startPage select:focus{outline:none;border-color:var(--ex)}
+#startPage .sp-row{display:flex;gap:10px}
+#startPage .sp-row>div{flex:1}
+#startPage .sp-sub{display:block;text-align:left;font-size:12px;color:var(--muted);margin:0 0 4px}
 #startPage .sp-err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
 #startPage button{margin-top:6px;width:100%;font:inherit;font-weight:700;font-size:16px;padding:13px;border:0;border-radius:12px;background:var(--ex);color:#fff;cursor:pointer}
 
@@ -212,11 +216,16 @@ audio{width:100%;margin-top:10px;border-radius:10px}
 <div id="startPage">
   <form class="sp-card" id="startForm" autocomplete="off">
     <h1>I Can't Talk Right Now</h1>
-    <p>Enter your name and class number to begin.</p>
+    <p>Enter your name, student number and class to begin.</p>
     <label for="spNick">Nickname</label>
     <input id="spNick" maxlength="20" placeholder="e.g. Mint" required>
-    <label for="spClass">Class number</label>
-    <input id="spClass" maxlength="10" inputmode="numeric" placeholder="e.g. 12" required>
+    <label for="spNo">Student number</label>
+    <input id="spNo" maxlength="10" inputmode="numeric" placeholder="e.g. 12" required>
+    <label>Class</label>
+    <div class="sp-row">
+      <div><span class="sp-sub">Grade</span><select id="spGrade" required><option value="">–</option><option value="1">M.1</option><option value="2">M.2</option><option value="3">M.3</option><option value="4">M.4</option><option value="5">M.5</option><option value="6">M.6</option></select></div>
+      <div><span class="sp-sub">Room</span><select id="spRoom" required><option value="">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option></select></div>
+    </div>
     <div class="sp-err" id="spErr"></div>
     <button type="submit">Start →</button>
   </form>
@@ -225,18 +234,22 @@ audio{width:100%;margin-top:10px;border-radius:10px}
 (function(){
   var KEY='roleplayStudent';
   function clean(s){return String(s||'').trim().replace(/\s+/g,'_').replace(/[^\p{L}\p{N}_-]/gu,'').replace(/_+/g,'_').replace(/^_|_$/g,'').slice(0,20);}
-  var st={nick:'',cls:''};
-  try{var o=JSON.parse(sessionStorage.getItem(KEY)||'null');if(o&&o.nick&&o.cls){st=o;document.getElementById('startPage').style.display='none';}}catch(e){}
-  document.getElementById('spNick').value=st.nick;document.getElementById('spClass').value=st.cls;
+  var st={nick:'',no:'',grade:'',room:''};
+  function ok(o){return o&&o.nick&&o.no&&/^[1-6]$/.test(o.grade)&&/^([1-9]|1[0-7])$/.test(o.room);}
+  try{var o=JSON.parse(sessionStorage.getItem(KEY)||'null');if(ok(o)){st=o;document.getElementById('startPage').style.display='none';}}catch(e){}
+  document.getElementById('spNick').value=st.nick;document.getElementById('spNo').value=st.no;
+  document.getElementById('spGrade').value=st.grade;document.getElementById('spRoom').value=st.room;
   document.getElementById('startForm').addEventListener('submit',function(e){
     e.preventDefault();
-    var n=clean(document.getElementById('spNick').value),c=clean(document.getElementById('spClass').value);
-    if(!n||!c){document.getElementById('spErr').textContent='Please enter both your nickname and class number.';return;}
-    st={nick:n,cls:c};try{sessionStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
+    var o={nick:clean(document.getElementById('spNick').value),no:clean(document.getElementById('spNo').value),
+           grade:document.getElementById('spGrade').value,room:document.getElementById('spRoom').value};
+    if(!ok(o)){document.getElementById('spErr').textContent='Please enter your nickname and student number, and choose your grade and room.';return;}
+    st=o;try{sessionStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
     document.getElementById('startPage').style.display='none';
   });
-  // e.g. Mint_12_exam-review-roleplay.wav
-  window.studentFile=function(base){return (st.nick||'student')+'_'+(st.cls||'class')+'_'+base;};
+  // Filename: Nickname_No<student number>_M<grade>-<room>_<activity>.wav
+  // e.g. Mint_No12_M4-12_exam-review-roleplay.wav
+  window.studentFile=function(base){return (st.nick||'student')+'_No'+(st.no||'0')+'_M'+(st.grade||'0')+'-'+(st.room||'0')+'_'+base;};
 })();
 </script>
 
